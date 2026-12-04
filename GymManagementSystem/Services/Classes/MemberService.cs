@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using GymManagementSystem.Entities;
+using GymManagementSystem.Repositores.Classes;
 using GymManagementSystem.Repositores.Interfaces;
 using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.MemberViewModels;
@@ -10,11 +11,13 @@ namespace GymManagementSystem.Services.Classes
     {
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
+        private readonly IMemberShipRepository memberShipRepository;
 
-        public MemberService(IMemberRepository memberRepository, IMapper mapper)
+        public MemberService(IMemberRepository memberRepository, IMapper mapper , IMemberShipRepository _memberShipRepository)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
+            _memberShipRepository = memberShipRepository;
         }
 
         public async Task<bool> CreateMemberAsync(MemberCreateViewModel model, CancellationToken ct = default)
@@ -69,7 +72,7 @@ namespace GymManagementSystem.Services.Classes
             {
                 viewModel.MembershipStatus = membership.StartDate <= now ? "Active" : "Upcoming";
             }
-            //var viewModel = new MemberDetailsViewModel 
+            //var viewModel = new MemberDetailsViewModel
             //{
             //    Id = member.Id,
             //    Name = member.Name,
@@ -86,6 +89,19 @@ namespace GymManagementSystem.Services.Classes
             //};
 
             return viewModel;
+        }
+
+        public async Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, tracking: true, ct: ct);
+            if (member is null) return false;
+
+            var now = DateTime.Now;
+            if (await _memberShipRepository.AnyAsync(m => m.MemberId == memberId && m.EndDate > now, ct))
+                return false;
+
+            var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+            return result;
         }
     }
 }

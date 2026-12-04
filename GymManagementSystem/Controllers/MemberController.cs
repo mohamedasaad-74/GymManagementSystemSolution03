@@ -39,7 +39,7 @@ namespace GymManagementSystem.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create( MemberCreateViewModel model, CancellationToken ct)
+        public async Task<IActionResult> Create(MemberCreateViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid) return View(model);
 
@@ -54,5 +54,32 @@ namespace GymManagementSystem.Controllers
             TempData["SuccessMessage"] = "Member created successfully";
             return RedirectToAction(nameof(Index));
         }
+
+            [HttpGet]
+            public async Task<IActionResult> Delete(int id, CancellationToken ct)
+            {
+                var member = await _memberService.GetMemberDetailsAsync(id, ct);
+                if (member is null)
+                {
+                    TempData["ErrorMessage"] = "Member not found";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(member);
+            }
+
+
+            [HttpPost]
+            [ActionName("Delete")]
+            [ValidateAntiForgeryToken]
+            public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+            {
+                var result = await _memberService.RemoveMemberAsync(id, ct);
+                if (result)
+                    TempData["SuccessMessage"] = "Member deleted successfully";
+                else
+                    TempData["ErrorMessage"] = "Member could not be deleted";
+
+                return RedirectToAction(nameof(Index));
+            }
+        }
     }
-}

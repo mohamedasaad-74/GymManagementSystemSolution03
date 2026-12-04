@@ -6,31 +6,16 @@ using System.Linq.Expressions;
 
 namespace GymManagementSystem.Repositores.Classes
 {
-    public class MemberRepository : IMemberRepository
+    public class MemberRepository :GenericRepository<Member>, IMemberRepository
     {
         private readonly GymDbContext _dbContext;
 
-        public MemberRepository(GymDbContext dbContext)
+        public MemberRepository(GymDbContext dbContext):base(dbContext) 
         {
             _dbContext = dbContext;
         }
 
-        public async Task<int> AddAsync(Member entity, CancellationToken ct = default)
-        {
-            await _dbContext.Members.AddAsync(entity);
-            return await SaveAsync(ct);
-        }
-
-        public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
-        {
-            return await _dbContext.Members.AsNoTracking().AnyAsync(predicate, ct);
-        }
-
-        public async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)
-        {
-            return await _dbContext.Members.AsNoTracking().ToListAsync(ct);
-        }
-
+       
         public async Task<Member?> GetMemberWithCurrentOrUpcomingMembershipAsync(int id, DateTime now, CancellationToken ct = default)
         {
             return await _dbContext.Members.AsNoTracking()
@@ -42,17 +27,7 @@ namespace GymManagementSystem.Repositores.Classes
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
 
-        private async Task<int> SaveAsync(CancellationToken ct = default)
-        {
-            try
-            {
-                return await _dbContext.SaveChangesAsync(ct);
-            }
-            catch (DbUpdateException ex)
-            {
-                Console.WriteLine($"{ex}");
-                return 0;
+       
             }
         }
-    }
-}
+    
