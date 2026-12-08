@@ -23,6 +23,10 @@ namespace GymManagementSystem.Repositores.Classes
             if(predicate is not null) query= query.Where(predicate);
             return await query.OrderBy(m => m.StartDate).ToListAsync(ct);
         }
-      
+
+        public async Task<DateTime?> GetLatestEndDaeAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+           return await _dbContext.MemberShips.Where(m=>m.MemberId == memberId&& m.EndDate>now).MaxAsync(m=>(DateTime?)m.EndDate);
+        }
     }
 }

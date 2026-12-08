@@ -8,7 +8,7 @@ namespace GymManagementSystem.Repositores.Interfaces
         
         Task<Member?> GetMemberWithCurrentOrUpcomingMembershipAsync(int id, DateTime now, CancellationToken ct = default);
 
-        
+        Task<string>GetPhotoAsync(int nemberid, CancellationToken ct = default);
 
     }
 }

@@ -1,6 +1,7 @@
 ﻿using GymManagementSystem.Repositores.Interfaces;
 using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels;
+using AutoMapper;
 
 namespace GymManagementSystem.Services.Classes
 {
@@ -19,7 +20,7 @@ namespace GymManagementSystem.Services.Classes
         }
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepository.GetAllAsync(ct);
+            var plans = await _planRepository.GetAllAsync(predicate: null, Ct: ct);
             //return plans.Select(p => new PlanViewModel()
             //{
             //    Id = p.Id,

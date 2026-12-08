@@ -9,5 +9,7 @@ namespace GymManagementSystem.Services.Interfaces
 
         Task<bool> CreateMemberAsync(MemberCreateViewModel model, CancellationToken ct = default);
         Task<bool>RemoveMemberAsync(int memberId, CancellationToken ct = default);
+
+        Task<string?>GetMemberPhotoAsync(int memberId, CancellationToken ct = default);
     }
 }

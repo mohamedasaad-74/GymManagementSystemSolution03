@@ -27,7 +27,10 @@ namespace GymManagementSystem.Repositores.Classes
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
 
-       
-            }
+        public Task<string> GetPhotoAsync(int nemberid, CancellationToken ct = default)
+        {
+         return _set.AsNoTracking().Where(m => m.Id == nemberid).Select(m => m.Photo).FirstOrDefaultAsync(ct);
+        }
+    }
         }
     
